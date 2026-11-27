@@ -129,6 +129,7 @@
       <input type="text" id="adm-c-brand" placeholder="Brand" />
       <input type="text" id="adm-c-country" placeholder="Country" />
       <input type="text" id="adm-c-val" placeholder="2026 ($B)" />
+      <input type="text" id="adm-c-icon" placeholder="Icon (e.g. 🚀)" />
       <input type="color" id="adm-c-color" value="#0ea5e9" title="Bar Color" style="width:100%;height:28px;" />
     </div>
     <div class="adm-btns">
@@ -288,7 +289,7 @@ function createTipSprite(item) {
     ctx.font = 'bold 28px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const initials = item.name.split(' ').map(w => w[0]).join('');
+    const initials = item.icon || item.name.split(' ').map(w => w[0]).join('');
     ctx.fillText(initials, 48, 65);
 
     ctx.fillStyle = '#374151';
@@ -455,6 +456,7 @@ const admCName = document.getElementById('adm-c-name');
 const admCBrand = document.getElementById('adm-c-brand');
 const admCCountry = document.getElementById('adm-c-country');
 const admCVal = document.getElementById('adm-c-val');
+const admCIcon = document.getElementById('adm-c-icon');
 const admCColor = document.getElementById('adm-c-color');
 const admJson = document.getElementById('adm-json');
 
@@ -476,6 +478,7 @@ function loadContenderFields(idx) {
   admCBrand.value = c.brand;
   admCCountry.value = c.country;
   admCVal.value = TIMELINE[TIMELINE.length - 1].values[c.id] ?? 0;
+  admCIcon.value = c.icon || '';
   admCColor.value = c.color;
 }
 
@@ -490,6 +493,7 @@ document.getElementById('adm-c-apply').addEventListener('click', () => {
   c.name = admCName.value;
   c.brand = admCBrand.value;
   c.country = admCCountry.value;
+  c.icon = admCIcon.value.trim();
   c.color = admCColor.value;
   const v = parseFloat(admCVal.value);
   if (!isNaN(v)) TIMELINE[TIMELINE.length - 1].values[c.id] = v;
@@ -511,8 +515,9 @@ document.getElementById('adm-c-add').addEventListener('click', () => {
   const brand = admCBrand.value.trim() || 'CUSTOM';
   const country = admCCountry.value.trim() || 'USA';
   const color = admCColor.value || '#0ea5e9';
+  const icon = admCIcon.value.trim();
   const endVal = parseFloat(admCVal.value) || 250;
-  const item = { id, brand, name, country, color, badgeBg: '#111827' };
+  const item = { id, brand, name, country, color, icon, badgeBg: '#111827' };
   CONTENDERS.push(item);
 
   TIMELINE.forEach((step, sIdx) => {
@@ -557,8 +562,13 @@ document.getElementById('adm-c-del').addEventListener('click', () => {
 
 document.getElementById('adm-json-export').addEventListener('click', refreshJsonBox);
 document.getElementById('adm-json-apply').addEventListener('click', () => {
+  const raw = admJson.value.trim();
+  if (!raw) {
+    refreshJsonBox();
+    return;
+  }
   try {
-    const parsed = JSON.parse(admJson.value);
+    const parsed = JSON.parse(raw);
     if (Array.isArray(parsed.TIMELINE)) {
       TIMELINE.length = 0;
       TIMELINE.push(...parsed.TIMELINE);
