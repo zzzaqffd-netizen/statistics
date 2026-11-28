@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>All Video Formats — Comparison, Reddit, Facts, 3D Pillars, Timeline</title>
+  <title>30 Video Formats — Unique Designs</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: #0b0d14;
+      background: #090b10;
       color: #fff;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
@@ -15,176 +15,155 @@
       flex-direction: column;
     }
     header {
+      padding: 14px 20px;
+      background: rgba(15, 18, 28, 0.94);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .hdr-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 14px 24px;
-      background: rgba(15, 18, 28, 0.9);
-      border-bottom: 1px solid rgba(255,255,255,0.1);
-      flex-wrap: wrap;
-      gap: 10px;
+      margin-bottom: 10px;
     }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      max-height: 110px;
+      overflow-y: auto;
+    }
     .tab-btn {
-      padding: 8px 14px;
+      padding: 6px 11px;
       border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.15);
       background: rgba(255,255,255,0.06);
-      color: #fff;
-      font-size: 12px;
+      color: #e5e7eb;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
     }
-    .tab-btn.active { background: #2563eb; border-color: #3b82f6; }
+    .tab-btn.active { background: #2563eb; border-color: #60a5fa; color: #fff; }
     .stage {
       flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px;
-      overflow-x: auto;
+      padding: 28px;
     }
-    /* Format 1: Pure Data Comparison */
-    .f1-grid { display: flex; gap: 2px; background: #111; border: 3px solid #222; max-width: 900px; width: 100%; }
-    .f1-card { flex: 1; background: #fff; color: #111; text-align: center; display: flex; flex-direction: column; }
-    .f1-top { background: #e5e7eb; padding: 24px 12px 14px; position: relative; }
-    .f1-flag { position: absolute; top: 10px; left: 10px; font-size: 24px; }
-    .f1-avatar { font-size: 64px; }
-    .f1-year { display: inline-block; background: #fff; padding: 3px 12px; border-radius: 999px; font-weight: 800; font-size: 13px; margin-top: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
-    .f1-name { background: #0f2d6b; color: #fde047; font-weight: 800; font-size: 20px; padding: 8px; }
-    .f1-sub { background: #111827; color: #fff; font-size: 13px; padding: 6px; }
-    .f1-val { padding: 26px 12px; font-size: 48px; font-weight: 900; color: #dc2626; }
-    .f1-unit { font-size: 16px; color: #111; font-weight: 700; }
-
-    /* Format 2: Reddit Story Card */
-    .f2-card {
-      background: linear-gradient(135deg, #f5e6c8, #e8d2a6);
-      color: #1f1a14;
-      max-width: 680px;
+    .card-box {
       width: 100%;
-      padding: 40px;
-      border-radius: 16px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+      max-width: 940px;
+      border-radius: 18px;
+      padding: 32px;
+      box-shadow: 0 24px 70px rgba(0,0,0,0.55);
+      transition: all 0.25s ease;
     }
-    .f2-meta { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #5c4b37; margin-bottom: 16px; }
-    .f2-q { font-size: 26px; font-weight: 800; line-height: 1.35; margin-bottom: 24px; }
-    .f2-pills { display: flex; gap: 10px; }
-    .f2-pill { background: rgba(0,0,0,0.08); padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; }
-
-    /* Format 3: 3-Column Facts */
-    .f3-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 900px; width: 100%; background: #fff; padding: 16px; border-radius: 12px; color: #111; }
-    .f3-col { border: 1px solid #e5e7eb; border-radius: 8px; text-align: center; overflow: hidden; }
-    .f3-head { background: #facc15; font-size: 26px; font-weight: 900; padding: 10px; }
-    .f3-icon { font-size: 64px; padding: 22px 0; }
-    .f3-num { font-size: 42px; font-weight: 900; }
-    .f3-unit { font-size: 16px; font-weight: 800; padding-bottom: 18px; letter-spacing: 0.05em; }
-
-    /* Format 4: 3D Monolith Pillars */
-    .f4-scene {
-      width: 100%;
-      max-width: 960px;
-      height: 460px;
-      background: linear-gradient(180deg, #9ca3af 0%, #374151 60%, #1f2937 100%);
-      border-radius: 16px;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      gap: 48px;
-      padding: 40px;
-      perspective: 900px;
-      overflow: hidden;
-    }
-    .f4-pillar {
-      width: 210px;
-      background: #1f2937;
-      border: 2px solid #4b5563;
-      padding: 16px;
-      text-align: center;
-      transform: rotateY(-12deg);
-      box-shadow: 16px 20px 40px rgba(0,0,0,0.5);
-    }
-    .f4-pic { background: #fff; color: #111; font-size: 56px; padding: 18px; margin-bottom: 12px; }
-    .f4-name { font-weight: 800; font-size: 17px; margin-bottom: 4px; }
-    .f4-country { color: #facc15; font-size: 13px; font-weight: 700; }
-    .f4-val { font-size: 26px; font-weight: 900; color: #fde047; margin-top: 10px; }
-
-    /* Format 5: Age / Milestone Timeline */
-    .f5-grid { display: flex; gap: 4px; max-width: 960px; width: 100%; }
-    .f5-col { flex: 1; background: #ede9fe; color: #111; border: 2px solid #111; text-align: center; }
-    .f5-top { background: #d8b4fe; padding: 20px 10px; }
-    .f5-badge { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 84px; height: 84px; background: #15803d; color: #fff; border: 3px solid #fff; border-radius: 14px; font-weight: 900; }
-    .f5-title { background: #e5e7eb; padding: 10px; font-weight: 800; font-size: 18px; border-top: 2px solid #111; border-bottom: 2px solid #111; }
-    .f5-desc { padding: 14px; font-size: 13px; line-height: 1.4; }
-    .f5-art { font-size: 54px; padding-bottom: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .bar-row { margin-bottom: 12px; }
+    .bar-track { height: 14px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; border-radius: 999px; }
   </style>
 </head>
 <body>
   <header>
-    <div style="font-weight:800;letter-spacing:0.06em;">ALL VIDEO FORMATS (5 STYLES)</div>
-    <div class="tabs">
-      <button class="tab-btn active" onclick="showFormat(1, this)">1. Comparison</button>
-      <button class="tab-btn" onclick="showFormat(2, this)">2. Reddit Story</button>
-      <button class="tab-btn" onclick="showFormat(3, this)">3. 3-Col Facts</button>
-      <button class="tab-btn" onclick="showFormat(4, this)">4. 3D Pillars</button>
-      <button class="tab-btn" onclick="showFormat(5, this)">5. Age Timeline</button>
+    <div class="hdr-top">
+      <div style="font-weight:800;letter-spacing:0.06em;">30 UNIQUE VIDEO FORMATS</div>
       <a href="/bar-race-3d.html" class="tab-btn" style="text-decoration:none;background:#111827;">← 3D Bar Race</a>
     </div>
+    <div class="tabs" id="tabs"></div>
   </header>
 
   <main class="stage" id="stage"></main>
 
   <script>
-    const TEMPLATES = {
-      1: `
-        <div class="f1-grid">
-          <div class="f1-card">
-            <div class="f1-top"><span class="f1-flag">🇺🇸</span><div class="f1-avatar">🎩</div><div class="f1-year">1924 - 1928</div></div>
-            <div class="f1-name">Albert Fish</div>
-            <div class="f1-sub">American comparison</div>
-            <div class="f1-val">3<div class="f1-unit">Items</div></div>
-          </div>
-          <div class="f1-card">
-            <div class="f1-top"><span class="f1-flag">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span><div class="f1-avatar">🕵️</div><div class="f1-year">1888</div></div>
-            <div class="f1-name">Jack the Ripper</div>
-            <div class="f1-sub">English comparison</div>
-            <div class="f1-val">5<div class="f1-unit">Items</div></div>
-          </div>
-        </div>`,
-      2: `
-        <div class="f2-card">
-          <div class="f2-meta"><strong>r/AskReddit</strong> • 1 day ago • Pokkirimon</div>
-          <div class="f2-q">Що найдивніше ви бачили, щоб хтось робив у спортзалі?</div>
-          <div class="f2-pills">
-            <span class="f2-pill">⬆ 2.2K</span>
-            <span class="f2-pill">💬 1.2K</span>
-            <span class="f2-pill">↗ Share</span>
-          </div>
-        </div>`,
-      3: `
-        <div class="f3-grid">
-          <div class="f3-col"><div class="f3-head">Blood</div><div class="f3-icon">🩸</div><div class="f3-num">4–6</div><div class="f3-unit">LITERS</div></div>
-          <div class="f3-col"><div class="f3-head">Water</div><div class="f3-icon">💧</div><div class="f3-num">40</div><div class="f3-unit">LITERS</div></div>
-          <div class="f3-col"><div class="f3-head">Bones</div><div class="f3-icon">💀</div><div class="f3-num">206</div><div class="f3-unit">BONES</div></div>
-        </div>`,
-      4: `
-        <div class="f4-scene">
-          <div class="f4-pillar" style="height:290px;"><div class="f4-pic">👩</div><div class="f4-name">J. K. Rowling</div><div class="f4-country">United Kingdom</div><div class="f4-val">$215M</div></div>
-          <div class="f4-pillar" style="height:340px;"><div class="f4-pic">👨</div><div class="f4-name">David Harding</div><div class="f4-country">United Kingdom</div><div class="f4-val">$1.5B</div></div>
-        </div>`,
-      5: `
-        <div class="f5-grid">
-          <div class="f5-col"><div class="f5-top"><div class="f5-badge"><span style="font-size:28px;">1</span><span style="font-size:12px;">Age</span></div></div><div class="f5-title">Baby Reflexes</div><div class="f5-desc">Many automatic newborn reflexes begin disappearing</div><div class="f5-art">👶</div></div>
-          <div class="f5-col"><div class="f5-top"><div class="f5-badge"><span style="font-size:28px;">2</span><span style="font-size:12px;">Age</span></div></div><div class="f5-title">Baby Fat</div><div class="f5-desc">Your characteristic infant body shape starts changing</div><div class="f5-art">🧒</div></div>
-          <div class="f5-col"><div class="f5-top"><div class="f5-badge"><span style="font-size:28px;">3</span><span style="font-size:12px;">Age</span></div></div><div class="f5-title">Early Growth</div><div class="f5-desc">Rapid cognitive and motor skill milestones</div><div class="f5-art">🚀</div></div>
-        </div>`
-    };
+    const FORMATS = [
+      { id: 1, name: 'Pure Comparison', bg: '#ffffff', fg: '#111', accent: '#0f2d6b', type: 'split', items: [['🇺🇸','🎩','1924-1928','Albert Fish','3 Items'],['🏴󠁧󠁢󠁥󠁮󠁧󠁿','🕵️','1888','Jack the Ripper','5 Items']] },
+      { id: 2, name: 'Reddit Parchment', bg: 'linear-gradient(135deg,#f5e6c8,#e8d2a6)', fg: '#1f1a14', accent: '#9a3412', type: 'quote', title: 'r/AskReddit • Pokkirimon', body: 'Що найдивніше ви бачили, щоб хтось робив у спортзалі?', meta: '⬆ 2.2K  •  💬 1.2K  •  ↗ Share' },
+      { id: 3, name: '3-Col Yellow Facts', bg: '#ffffff', fg: '#111', accent: '#facc15', type: 'cols', items: [['Blood','🩸','4–6 LITERS'],['Water','💧','40 LITERS'],['Bones','💀','206 BONES']] },
+      { id: 4, name: '3D Monolith Pillars', bg: 'linear-gradient(180deg,#9ca3af,#1f2937)', fg: '#fff', accent: '#fde047', type: 'pillars', items: [['👩','J. K. Rowling','UK','$215M'],['👨','David Harding','UK','$1.5B'],['🚀','Elon Musk','USA','$1.15T']] },
+      { id: 5, name: 'Age Octagon Timeline', bg: '#ede9fe', fg: '#111', accent: '#15803d', type: 'cols', items: [['1 Age','👶','Baby Reflexes'],['2 Age','🧒','Baby Fat'],['3 Age','🚀','Early Growth']] },
+      { id: 6, name: 'Cyberpunk Neon Bars', bg: '#070614', fg: '#fff', accent: '#00f0ff', type: 'bars', items: [['NVDA',100,'$3.42T'],['AAPL',98,'$3.35T'],['MSFT',93,'$3.18T']] },
+      { id: 7, name: 'Solaris Gold Surge', bg: '#120b05', fg: '#fff', accent: '#ffb703', type: 'bars', items: [['TSLA',100,'$1.12T'],['TM',22,'$245B'],['BYD',11,'$118B']] },
+      { id: 8, name: 'Bloomberg Terminal', bg: '#000000', fg: '#f59e0b', accent: '#10b981', type: 'cols', items: [['SPX','📈','5,980.42'],['NDX','⚡','21,140.10'],['BTC','₿','$98,400']] },
+      { id: 9, name: 'Swiss Minimalist', bg: '#f3f4f6', fg: '#111', accent: '#dc2626', type: 'split', items: [['🇨🇭','⌚','2026','Rolex','+14.2%'],['🇯🇵','📷','2026','Sony','+22.8%']] },
+      { id: 10, name: 'Glassmorphism Dark', bg: 'linear-gradient(135deg,#0f172a,#1e1b4b)', fg: '#fff', accent: '#38bdf8', type: 'bars', items: [['AWS',100,'$108B'],['Azure',89,'$96B'],['GCP',41,'$44B']] },
+      { id: 11, name: 'Newspaper Print', bg: '#fafaf9', fg: '#1c1917', accent: '#44403c', type: 'quote', title: 'THE DAILY STATS • VOL. 42', body: 'Global AI infrastructure spending surpasses $500B in record 2026 surge.', meta: 'MARKET EDITION • PAGE 1' },
+      { id: 12, name: 'Retro CRT Green', bg: '#021408', fg: '#22c55e', accent: '#4ade80', type: 'bars', items: [['SYS_CPU',94,'94%'],['MEM_USE',78,'78%'],['NET_IO',62,'62%']] },
+      { id: 13, name: 'Instagram Reel Card', bg: 'linear-gradient(45deg,#f09433,#dc2743,#bc1888)', fg: '#fff', accent: '#fff', type: 'quote', title: '@globalstats • Verified', body: 'Top 3 Countries by Tech Unicorn Valuation in 2026', meta: '❤️ 148K  •  💬 3.4K' },
+      { id: 14, name: 'TikTok Bold Split', bg: '#000', fg: '#fff', accent: '#fe2c55', type: 'split', items: [['🔥','📱','2024','iPhone 15','210M'],['⚡','📱','2026','iPhone 17','245M']] },
+      { id: 15, name: 'Oceanic Biolume', bg: '#03101a', fg: '#e0f2fe', accent: '#2dd4bf', type: 'cols', items: [['Pacific','🌊','165M km²'],['Atlantic','🐋','106M km²'],['Indian','🐠','70M km²']] },
+      { id: 16, name: 'Crimson Luxury', bg: '#14050a', fg: '#fff', accent: '#ff3366', type: 'pillars', items: [['💎','LVMH','FRA','$380B'],['🏎️','Ferrari','ITA','$84B'],['👜','Hermes','FRA','$240B']] },
+      { id: 17, name: 'Blueprint Tech', bg: '#0c2d57', fg: '#e0f2fe', accent: '#93c5fd', type: 'cols', items: [['Length','📐','384,400 km'],['Speed','🚀','11.2 km/s'],['Mass','🌍','5.97×10²⁴ kg']] },
+      { id: 18, name: 'Pastel Pop', bg: '#fdf2f8', fg: '#831843', accent: '#ec4899', type: 'bars', items: [['Matcha',92,'92%'],['Espresso',85,'85%'],['Latte',74,'74%']] },
+      { id: 19, name: 'Monochrome Noir', bg: '#111111', fg: '#f9fafb', accent: '#9ca3af', type: 'quote', title: 'NOIR ARCHIVE // 019', body: 'Silence speaks louder when the numbers tell the whole story.', meta: 'ARCHIVE 1990–2026' },
+      { id: 20, name: 'Sports Broadcast', bg: '#064e3b', fg: '#fff', accent: '#facc15', type: 'split', items: [['⚽','🏆','2026','Real Madrid','15 Titles'],['⚽','🏆','2026','AC Milan','7 Titles']] },
+      { id: 21, name: 'Crypto Heatmap', bg: '#090d16', fg: '#fff', accent: '#22c55e', type: 'cols', items: [['BTC','🟠','+142%'],['ETH','🔷','+98%'],['SOL','🟣','+215%']] },
+      { id: 22, name: 'YouTube Thumbnail', bg: '#dc2626', fg: '#fff', accent: '#fde047', type: 'quote', title: 'FROM $1M TO $1 TRILLION', body: 'HOW ONE COMPANY CHANGED THE ENTIRE WORLD ECONOMY', meta: '▶ 4.8M VIEWS' },
+      { id: 23, name: 'Academic Paper', bg: '#ffffff', fg: '#111827', accent: '#1d4ed8', type: 'bars', items: [['Model A',96,'96.4%'],['Model B',88,'88.1%'],['Baseline',71,'71.0%']] },
+      { id: 24, name: 'Cyber Grid 80s', bg: 'linear-gradient(180deg,#2e1065,#db2777)', fg: '#fff', accent: '#22d3ee', type: 'pillars', items: [['🕹️','Atari','1977','$2B'],['🎮','Nintendo','1985','$85B'],['👾','Sony','1994','$110B']] },
+      { id: 25, name: 'Medical Chart', bg: '#ecfeff', fg: '#083344', accent: '#0891b2', type: 'cols', items: [['Heart Rate','❤️','72 BPM'],['Oxygen','🫁','99% SpO2'],['Temp','🌡️','36.6 °C']] },
+      { id: 26, name: 'Space Telemetry', bg: '#020617', fg: '#f8fafc', accent: '#818cf8', type: 'bars', items: [['Starship',100,'150t LEO'],['Falcon Heavy',42,'63t LEO'],['Falcon 9',15,'22t LEO']] },
+      { id: 27, name: 'Eco Forest', bg: '#052e16', fg: '#ecfdf5', accent: '#4ade80', type: 'cols', items: [['Solar','☀️','+44%'],['Wind','💨','+28%'],['Hydro','💧','+12%']] },
+      { id: 28, name: 'Golden Award', bg: 'linear-gradient(135deg,#1c1917,#451a03)', fg: '#fef3c7', accent: '#fbbf24', type: 'quote', title: '🏆 #1 GLOBAL RANKING', body: 'Highest Market Capitalization Growth Recorded in 2026', meta: 'VERIFIED DATA' },
+      { id: 29, name: 'Comic Pop Art', bg: '#fef08a', fg: '#111', accent: '#ef4444', type: 'split', items: [['💥','🦸','1962','Spider-Man','$9.8B'],['🦇','🌃','1939','Batman','$11.2B']] },
+      { id: 30, name: 'Ultra Clean Apple', bg: '#f5f5f7', fg: '#1d1d1f', accent: '#0071e3', type: 'bars', items: [['M4 Max',100,'100 pts'],['M3 Max',82,'82 pts'],['M2 Max',68,'68 pts']] },
+    ];
 
-    function showFormat(id, btn) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      document.getElementById('stage').innerHTML = TEMPLATES[id];
+    const tabsEl = document.getElementById('tabs');
+    const stageEl = document.getElementById('stage');
+
+    function renderFormat(f) {
+      let inner = `<div style="font-size:12px;font-weight:800;letter-spacing:0.1em;color:${f.accent};margin-bottom:14px;">FORMAT #${f.id} // ${f.name.toUpperCase()}</div>`;
+      if (f.type === 'split') {
+        inner += `<div class="grid-2">` + f.items.map(it => `
+          <div style="border:2px solid ${f.accent};border-radius:12px;padding:20px;text-align:center;background:rgba(255,255,255,0.06);">
+            <div style="font-size:28px;">${it[0]} ${it[1]}</div>
+            <div style="font-size:12px;opacity:0.75;margin:6px 0;">${it[2]}</div>
+            <div style="font-size:22px;font-weight:800;">${it[3]}</div>
+            <div style="font-size:30px;font-weight:900;color:${f.accent};margin-top:8px;">${it[4]}</div>
+          </div>`).join('') + `</div>`;
+      } else if (f.type === 'quote') {
+        inner += `<div style="font-size:14px;opacity:0.8;margin-bottom:10px;">${f.title}</div>
+          <div style="font-size:28px;font-weight:800;line-height:1.3;margin-bottom:18px;">${f.body}</div>
+          <div style="font-size:13px;font-weight:700;color:${f.accent};">${f.meta}</div>`;
+      } else if (f.type === 'cols') {
+        inner += `<div class="grid-3">` + f.items.map(it => `
+          <div style="border:2px solid ${f.accent};border-radius:12px;padding:18px;text-align:center;">
+            <div style="font-weight:800;color:${f.accent};margin-bottom:8px;">${it[0]}</div>
+            <div style="font-size:42px;margin:8px 0;">${it[1]}</div>
+            <div style="font-size:22px;font-weight:900;">${it[2]}</div>
+          </div>`).join('') + `</div>`;
+      } else if (f.type === 'pillars') {
+        inner += `<div class="grid-3" style="align-items:end;">` + f.items.map((it, i) => `
+          <div style="border:2px solid ${f.accent};border-radius:12px;padding:20px;text-align:center;height:${200 + i*35}px;display:flex;flex-direction:column;justify-content:center;background:rgba(0,0,0,0.35);">
+            <div style="font-size:40px;">${it[0]}</div>
+            <div style="font-weight:800;font-size:18px;margin-top:6px;">${it[1]}</div>
+            <div style="font-size:12px;opacity:0.75;">${it[2]}</div>
+            <div style="font-size:24px;font-weight:900;color:${f.accent};margin-top:8px;">${it[3]}</div>
+          </div>`).join('') + `</div>`;
+      } else {
+        inner += f.items.map(it => `
+          <div class="bar-row">
+            <div style="display:flex;justify-content:space-between;font-weight:700;"><span>${it[0]}</span><span style="color:${f.accent}">${it[2]}</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${it[1]}%;background:${f.accent};"></div></div>
+          </div>`).join('');
+      }
+      stageEl.innerHTML = `<div class="card-box" style="background:${f.bg};color:${f.fg};border:2px solid ${f.accent}44;">${inner}</div>`;
     }
-    showFormat(1);
+
+    FORMATS.forEach((f, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'tab-btn' + (idx === 0 ? ' active' : '');
+      btn.textContent = `${f.id}. ${f.name}`;
+      btn.onclick = () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderFormat(f);
+      };
+      tabsEl.appendChild(btn);
+    });
+    renderFormat(FORMATS[0]);
   </script>
 </body>
 </html>
