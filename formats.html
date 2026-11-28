@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All Video Formats — Comparison, Reddit, Facts, 3D Pillars, Timeline</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0b0d14;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 24px;
+      background: rgba(15, 18, 28, 0.9);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: #2563eb; border-color: #3b82f6; }
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow-x: auto;
+    }
+    /* Format 1: Pure Data Comparison */
+    .f1-grid { display: flex; gap: 2px; background: #111; border: 3px solid #222; max-width: 900px; width: 100%; }
+    .f1-card { flex: 1; background: #fff; color: #111; text-align: center; display: flex; flex-direction: column; }
+    .f1-top { background: #e5e7eb; padding: 24px 12px 14px; position: relative; }
+    .f1-flag { position: absolute; top: 10px; left: 10px; font-size: 24px; }
+    .f1-avatar { font-size: 64px; }
+    .f1-year { display: inline-block; background: #fff; padding: 3px 12px; border-radius: 999px; font-weight: 800; font-size: 13px; margin-top: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+    .f1-name { background: #0f2d6b; color: #fde047; font-weight: 800; font-size: 20px; padding: 8px; }
+    .f1-sub { background: #111827; color: #fff; font-size: 13px; padding: 6px; }
+    .f1-val { padding: 26px 12px; font-size: 48px; font-weight: 900; color: #dc2626; }
+    .f1-unit { font-size: 16px; color: #111; font-weight: 700; }
+
+    /* Format 2: Reddit Story Card */
+    .f2-card {
+      background: linear-gradient(135deg, #f5e6c8, #e8d2a6);
+      color: #1f1a14;
+      max-width: 680px;
+      width: 100%;
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+    }
+    .f2-meta { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #5c4b37; margin-bottom: 16px; }
+    .f2-q { font-size: 26px; font-weight: 800; line-height: 1.35; margin-bottom: 24px; }
+    .f2-pills { display: flex; gap: 10px; }
+    .f2-pill { background: rgba(0,0,0,0.08); padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+
+    /* Format 3: 3-Column Facts */
+    .f3-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 900px; width: 100%; background: #fff; padding: 16px; border-radius: 12px; color: #111; }
+    .f3-col { border: 1px solid #e5e7eb; border-radius: 8px; text-align: center; overflow: hidden; }
+    .f3-head { background: #facc15; font-size: 26px; font-weight: 900; padding: 10px; }
+    .f3-icon { font-size: 64px; padding: 22px 0; }
+    .f3-num { font-size: 42px; font-weight: 900; }
+    .f3-unit { font-size: 16px; font-weight: 800; padding-bottom: 18px; letter-spacing: 0.05em; }
+
+    /* Format 4: 3D Monolith Pillars */
+    .f4-scene {
+      width: 100%;
+      max-width: 960px;
+      height: 460px;
+      background: linear-gradient(180deg, #9ca3af 0%, #374151 60%, #1f2937 100%);
+      border-radius: 16px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 48px;
+      padding: 40px;
+      perspective: 900px;
+      overflow: hidden;
+    }
+    .f4-pillar {
+      width: 210px;
+      background: #1f2937;
+      border: 2px solid #4b5563;
+      padding: 16px;
+      text-align: center;
+      transform: rotateY(-12deg);
+      box-shadow: 16px 20px 40px rgba(0,0,0,0.5);
+    }
+    .f4-pic { background: #fff; color: #111; font-size: 56px; padding: 18px; margin-bottom: 12px; }
+    .f4-name { font-weight: 800; font-size: 17px; margin-bottom: 4px; }
+    .f4-country { color: #facc15; font-size: 13px; font-weight: 700; }
+    .f4-val { font-size: 26px; font-weight: 900; color: #fde047; margin-top: 10px; }
+
+    /* Format 5: Age / Milestone Timeline */
+    .f5-grid { display: flex; gap: 4px; max-width: 960px; width: 100%; }
+    .f5-col { flex: 1; background: #ede9fe; color: #111; border: 2px solid #111; text-align: center; }
+    .f5-top { background: #d8b4fe; padding: 20px 10px; }
+    .f5-badge { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 84px; height: 84px; background: #15803d; color: #fff; border: 3px solid #fff; border-radius: 14px; font-weight: 900; }
+    .f5-title { background: #e5e7eb; padding: 10px; font-weight: 800; font-size: 18px; border-top: 2px solid #111; border-bottom: 2px solid #111; }
+    .f5-desc { padding: 14px; font-size: 13px; line-height: 1.4; }
+    .f5-art { font-size: 54px; padding-bottom: 18px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div style="font-weight:800;letter-spacing:0.06em;">ALL VIDEO FORMATS (5 STYLES)</div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showFormat(1, this)">1. Comparison</button>
+      <button class="tab-btn" onclick="showFormat(2, this)">2. Reddit Story</button>
+      <button class="tab-btn" onclick="showFormat(3, this)">3. 3-Col Facts</button>
+      <button class="tab-btn" onclick="showFormat(4, this)">4. 3D Pillars</button>
+      <button class="tab-btn" onclick="showFormat(5, this)">5. Age Timeline</button>
+      <a href="/bar-race-3d.html" class="tab-btn" style="text-decoration:none;background:#111827;">← 3D Bar Race</a>
+    </div>
+  </header>
+
+  <main class="stage" id="stage"></main>
+
+  <script>
+    const TEMPLATES = {
+      1: `
+        <div class="f1-grid">
+          <div class="f1-card">
+            <div class="f1-top"><span class="f1-flag">🇺🇸</span><div class="f1-avatar">🎩</div><div class="f1-year">1924 - 1928</div></div>
+            <div class="f1-name">Albert Fish</div>
+            <div class="f1-sub">American comparison</div>
+            <div class="f1-val">3<div class="f1-unit">Items</div></div>
+          </div>
+          <div class="f1-card">
+            <div class="f1-top"><span class="f1-flag">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span><div class="f1-avatar">🕵️</div><div class="f1-year">1888</div></div>
+            <div class="f1-name">Jack the Ripper</div>
+            <div class="f1-sub">English comparison</div>
+            <div class="f1-val">5<div class="f1-unit">Items</div></div>
+          </div>
+        </div>`,
+      2: `
+        <div class="f2-card">
+          <div class="f2-meta"><strong>r/AskReddit</strong> • 1 day ago • Pokkirimon</div>
+          <div class="f2-q">Що найдивніше ви бачили, щоб хтось робив у спортзалі?</div>
+          <div class="f2-pills">
+            <span class="f2-pill">⬆ 2.2K</span>
+            <span class="f2-pill">💬 1.2K</span>
+            <span class="f2-pill">↗ Share</span>
+          </div>
+        </div>`,
+      3: `
+        <div class="f3-grid">
+          <div class="f3-col"><div class="f3-head">Blood</div><div class="f3-icon">🩸</div><div class="f3-num">4–6</div><div class="f3-unit">LITERS</div></div>
+          <div class="f3-col"><div class="f3-head">Water</div><div class="f3-icon">💧</div><div class="f3-num">40</div><div class="f3-unit">LITERS</div></div>
+          <div class="f3-col"><div class="f3-head">Bones</div><div class="f3-icon">💀</div><div class="f3-num">206</div><div class="f3-unit">BONES</div></div>
+        </div>`,
+      4: `
+        <div class="f4-scene">
+          <div class="f4-pillar" style="height:290px;"><div class="f4-pic">👩</div><div class="f4-name">J. K. Rowling</div><div class="f4-country">United Kingdom</div><div class="f4-val">$215M</div></div>
+          <div class="f4-pillar" style="height:340px;"><div class="f4-pic">👨</div><div class="f4-name">David Harding</div><div class="f4-country">United Kingdom</div><div class="f4-val">$1.5B</div></div>
+        </div>`,
+      5: `
+        <div class="f5-grid">
+          <div class="f5-col"><div class="f5-top"><div class="f5-badge"><span style="font-size:28px;">1</span><span style="font-size:12px;">Age</span></div></div><div class="f5-title">Baby Reflexes</div><div class="f5-desc">Many automatic newborn reflexes begin disappearing</div><div class="f5-art">👶</div></div>
+          <div class="f5-col"><div class="f5-top"><div class="f5-badge"><span style="font-size:28px;">2</span><span style="font-size:12px;">Age</span></div></div><div class="f5-title">Baby Fat</div><div class="f5-desc">Your characteristic infant body shape starts changing</div><div class="f5-art">🧒</div></div>
+          <div class="f5-col"><div class="f5-top"><div class="f5-badge"><span style="font-size:28px;">3</span><span style="font-size:12px;">Age</span></div></div><div class="f5-title">Early Growth</div><div class="f5-desc">Rapid cognitive and motor skill milestones</div><div class="f5-art">🚀</div></div>
+        </div>`
+    };
+
+    function showFormat(id, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('stage').innerHTML = TEMPLATES[id];
+    }
+    showFormat(1);
+  </script>
+</body>
+</html>
