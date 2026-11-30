@@ -628,22 +628,16 @@ function renderFormat(f) {
       const recAllBtn = document.getElementById('rec-all-posts');
       if (recAllBtn) {
         recAllBtn.onclick = async () => {
+          recAllBtn.textContent = '⏺ Recording...';
           try {
             const stream = await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:false});
             const chunks = [];
             const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm';
             const mr = new MediaRecorder(stream,{mimeType:mime});
             mr.ondataavailable = e=>{ if(e.data.size>0) chunks.push(e.data); };
-            mr.onstop = ()=>{
-              const blob = new Blob(chunks,{type:'video/webm'});
-              const a = document.createElement('a');
-              a.href = URL.createObjectURL(blob);
-              a.download = `reddit-parchment-all-${f.posts.length}-posts.webm`;
-              a.click();
-            };
+            mr.onstop = ()=> downloadWebm(chunks, `reddit-parchment-all-${f.posts.length}-posts.webm`);
             mr.start(200);
             clearInterval(window._postTimer);
-            recAllBtn.textContent = '⏺ Recording...';
             let idx = 0;
             showPost(0);
             window._postTimer = setInterval(() => {
@@ -657,7 +651,10 @@ function renderFormat(f) {
               }
               showPost(idx);
             }, 4200);
-          } catch(e) { if (e.name !== 'NotAllowedError') alert(e.message); }
+          } catch(e) {
+            // Fallback: render all posts directly to an offscreen canvas & export .webm
+            await recordPostsToCanvas(f, recAllBtn);
+          }
         };
       }
     }
@@ -768,6 +765,64 @@ progWrap.onclick = e=>{
 };
 btnFs.onclick=()=>{ if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); };
 
+/* ── Download helper ── */
+function downloadWebm(chunks, filename) {
+  if (!chunks || !chunks.length) return;
+  const blob = new Blob(chunks, {type:'video/webm'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+}
+
+/* ── Canvas fallback recorder for Reddit Parchment posts ── */
+async function recordPostsToCanvas(f, btn) {
+  const c = document.createElement('canvas');
+  c.width = 1280; c.height = 720;
+  const ctx = c.getContext('2d');
+  const stream = c.captureStream(30);
+  const chunks = [];
+  const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+  const mr = new MediaRecorder(stream, {mimeType: mime});
+  mr.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+  mr.onstop = () => {
+    downloadWebm(chunks, `reddit-parchment-all-${f.posts.length}-posts.webm`);
+    if (btn) btn.textContent = `⏺ Record All ${f.posts.length} Posts`;
+  };
+  mr.start(100);
+  for (let pi = 0; pi < f.posts.length; pi++) {
+    const p = f.posts[pi];
+    for (let frame = 0; frame < 90; frame++) {
+      const grad = ctx.createLinearGradient(0, 0, 1280, 720);
+      grad.addColorStop(0, '#f5e6c8'); grad.addColorStop(1, '#e8d2a6');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, 1280, 720);
+      ctx.strokeStyle = f.acc; ctx.lineWidth = 6; ctx.strokeRect(40, 40, 1200, 640);
+      ctx.fillStyle = f.acc; ctx.font = 'bold 20px sans-serif';
+      ctx.fillText(`FORMAT #${f.id} // ${f.name.toUpperCase()}  (${pi+1}/${f.posts.length})`, 80, 100);
+      ctx.fillStyle = '#5c4b37'; ctx.font = 'bold 24px sans-serif';
+      ctx.fillText(p.title, 80, 170);
+      // Word-wrapped typewriter body
+      const chars = Math.min(p.body.length, Math.floor((frame / 55) * p.body.length));
+      const shown = p.body.slice(0, chars);
+      ctx.fillStyle = '#1f1a14'; ctx.font = 'bold 42px sans-serif';
+      const words = shown.split(' ');
+      let line = '', y = 260;
+      for (const w of words) {
+        const test = line + w + ' ';
+        if (ctx.measureText(test).width > 1100) { ctx.fillText(line, 80, y); line = w + ' '; y += 56; }
+        else line = test;
+      }
+      ctx.fillText(line, 80, y);
+      ctx.fillStyle = f.acc; ctx.font = 'bold 24px sans-serif';
+      ctx.fillText(p.meta, 80, 620);
+      await new Promise(r => setTimeout(r, 33));
+    }
+  }
+  mr.stop();
+}
+
 /* ── Screen Recording ── */
 let mediaRec=null, recChunks=[];
 btnRec.onclick = async ()=>{
@@ -777,16 +832,19 @@ btnRec.onclick = async ()=>{
     const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm';
     mediaRec = new MediaRecorder(stream,{mimeType:mime});
     mediaRec.ondataavailable = e=>{ if(e.data.size>0) recChunks.push(e.data); };
-    mediaRec.onstop = ()=>{
-      const blob=new Blob(recChunks,{type:'video/webm'});
-      const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
-      a.download=`formats-${Date.now()}.webm`; a.click();
-    };
+    mediaRec.onstop = ()=> downloadWebm(recChunks, `formats-${Date.now()}.webm`);
     stream.getVideoTracks()[0].addEventListener('ended', stopRecording);
     mediaRec.start(200);
     btnRec.style.display='none'; btnStop.style.display=''; recStat.style.display='flex';
     if(!playing) startPlay();
-  } catch(e){ if(e.name!=='NotAllowedError') alert(e.message); }
+  } catch(e){
+    const f = FMT[currentIdx];
+    if (f && f.posts) {
+      await recordPostsToCanvas(f, btnRec);
+    } else {
+      alert('Screen capture was blocked or cancelled. Tip: On Format #2 (Reddit Parchment), click "Record All 10 Posts" for direct video export without screen-share!');
+    }
+  }
 };
 btnStop.onclick = stopRecording;
 function stopRecording(){
