@@ -314,7 +314,18 @@ const FMT = [
   {id:1, name:'Pure Comparison',    bg:'#ffffff',fg:'#111',acc:'#0f2d6b',type:'split',
    items:[['🇺🇸','🎩','1924–28','Albert Fish','3 kills'],['🏴󠁧󠁢󠁥󠁮󠁧󠁿','🕵️','1888','Jack the Ripper','5 kills']]},
   {id:2, name:'Reddit Parchment',   bg:'linear-gradient(135deg,#f5e6c8,#e8d2a6)',fg:'#1f1a14',acc:'#9a3412',type:'quote',
-   title:'r/AskReddit • u/Pokkirimon • 4h',body:'What is the strangest thing you have ever seen someone do at the gym?',meta:'⬆ 2.2K  •  💬 1.2K  •  ↗ Share'},
+   posts:[
+     {title:'r/AskReddit • u/Pokkirimon • 4h',       body:'What is the strangest thing you have ever seen someone do at the gym?',                              meta:'⬆ 2.2K  •  💬 1.2K  •  ↗ Share'},
+     {title:'r/Showerthoughts • u/DeepThinker • 7h', body:'Your stomach thinks all potatoes are mashed.',                                                       meta:'⬆ 48.5K  •  💬 3.1K  •  ↗ Share'},
+     {title:'r/todayilearned • u/HistoryBuff • 2h',  body:'TIL Oxford University is older than the Aztec Empire by over 300 years.',                            meta:'⬆ 31.4K  •  💬 1.9K  •  ↗ Share'},
+     {title:'r/AskReddit • u/NightOwl99 • 6h',       body:'What is a "quiet luxury" habit that instantly screams someone has their life together?',             meta:'⬆ 19.8K  •  💬 4.7K  •  ↗ Share'},
+     {title:'r/explainlikeimfive • u/CuriousCat • 9h',body:'ELI5: Why does time seem to go faster as we get older?',                                            meta:'⬆ 14.2K  •  💬 890  •  ↗ Share'},
+     {title:'r/AskReddit • u/MidnightChef • 11h',    body:'What is one food combination that sounds illegal but tastes incredible?',                            meta:'⬆ 27.6K  •  💬 6.4K  •  ↗ Share'},
+     {title:'r/Showerthoughts • u/PixelWizard • 5h', body:'Nothing is ever really on fire — fire is on things.',                                                meta:'⬆ 39.1K  •  💬 1.5K  •  ↗ Share'},
+     {title:'r/todayilearned • u/SpaceNerd • 3h',    body:'TIL a day on Venus is longer than a year on Venus.',                                                 meta:'⬆ 22.9K  •  💬 940  •  ↗ Share'},
+     {title:'r/AskReddit • u/TravelBug • 8h',        body:'What tourist destination actually lived up to 100% of the hype?',                                    meta:'⬆ 16.3K  •  💬 5.2K  •  ↗ Share'},
+     {title:'r/LifeProTips • u/ZenMaster • 12h',     body:'LPT: Never take criticism from someone you would not go to for advice.',                             meta:'⬆ 54.0K  •  💬 2.8K  •  ↗ Share'},
+   ]},
   {id:3, name:'3-Col Yellow Facts', bg:'#ffffff',fg:'#111',acc:'#d97706',type:'cols',
    items:[['Blood','🩸','4–6 L'],['Water','💧','40 L'],['Bones','💀','206']]},
   {id:4, name:'3D Monolith Pillars',bg:'linear-gradient(180deg,#9ca3af,#1f2937)',fg:'#fff',acc:'#fde047',type:'pillars',
@@ -556,10 +567,11 @@ function renderFormat(f) {
 
   /* ── QUOTE ── */
   } else if (f.type === 'quote') {
+    const p = f.posts ? f.posts[0] : f;
     inner += `
-      <div class="anim-quote quote-title" id="qtitle" style="animation-delay:0.08s;color:${f.fg}">${f.title}</div>
+      <div class="anim-quote quote-title" id="qtitle" style="animation-delay:0.08s;color:${f.fg}">${p.title}</div>
       <div class="quote-body" id="qbody" style="color:${f.fg}"></div>
-      <div class="anim-quote quote-meta" id="qmeta" style="animation-delay:0.5s;color:${f.acc}">${f.meta}</div>`;
+      <div class="anim-quote quote-meta" id="qmeta" style="animation-delay:0.5s;color:${f.acc}">${p.meta}</div>`;
   }
 
   /* Write card */
@@ -579,13 +591,25 @@ function renderFormat(f) {
     });
   }));
 
-  /* Typewriter for quotes */
+  /* Typewriter for quotes — auto-cycles through posts silently if f.posts exists */
   if (window._postTimer) clearInterval(window._postTimer);
   if (f.type === 'quote') {
-    setTimeout(() => {
+    const showPost = (p) => {
+      const qt = document.getElementById('qtitle');
       const qb = document.getElementById('qbody');
-      if (qb) typewrite(qb, f.body, 22);
-    }, 220);
+      const qm = document.getElementById('qmeta');
+      if (qt) { qt.style.opacity=0; setTimeout(()=>{ qt.textContent=p.title; qt.style.transition='opacity 0.4s'; qt.style.opacity=1; },200); }
+      if (qm) { qm.style.opacity=0; setTimeout(()=>{ qm.textContent=p.meta;  qm.style.transition='opacity 0.4s'; qm.style.opacity=1; },200); }
+      if (qb) typewrite(qb, p.body, 22);
+    };
+    setTimeout(() => showPost(f.posts ? f.posts[0] : f), 220);
+    if (f.posts && f.posts.length > 1) {
+      let curP = 0;
+      window._postTimer = setInterval(() => {
+        curP = (curP + 1) % f.posts.length;
+        showPost(f.posts[curP]);
+      }, 5000);
+    }
   }
 }
 
