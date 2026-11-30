@@ -556,15 +556,10 @@ function renderFormat(f) {
 
   /* ── QUOTE ── */
   } else if (f.type === 'quote') {
-    const p = f.posts ? f.posts[0] : f;
-    const pills = f.posts ? `<div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;align-items:center">` +
-      f.posts.map((_, pi) => `<button class="ctrl-btn post-pill" data-pi="${pi}" style="padding:3px 10px;font-size:10px;background:${pi===0?f.acc:'rgba(0,0,0,0.12)'};color:${pi===0?'#fff':f.fg};border-color:${f.acc}44">Post ${pi+1}</button>`).join('') +
-      `<button class="ctrl-btn" id="rec-all-posts" style="margin-left:auto;padding:4px 12px;font-size:10px;background:#dc2626;color:#fff;border-color:#f87171">⏺ Record All ${f.posts.length} Posts</button>` +
-      `</div>` : '';
-    inner += pills + `
-      <div class="anim-quote quote-title" id="qtitle" style="animation-delay:0.08s;color:${f.fg}">${p.title}</div>
+    inner += `
+      <div class="anim-quote quote-title" id="qtitle" style="animation-delay:0.08s;color:${f.fg}">${f.title}</div>
       <div class="quote-body" id="qbody" style="color:${f.fg}"></div>
-      <div class="anim-quote quote-meta" id="qmeta" style="animation-delay:0.5s;color:${f.acc}">${p.meta}</div>`;
+      <div class="anim-quote quote-meta" id="qmeta" style="animation-delay:0.5s;color:${f.acc}">${f.meta}</div>`;
   }
 
   /* Write card */
@@ -584,69 +579,13 @@ function renderFormat(f) {
     });
   }));
 
-  /* Typewriter for quotes + multi-post cycling */
+  /* Typewriter for quotes */
   if (window._postTimer) clearInterval(window._postTimer);
   if (f.type === 'quote') {
-    const showPost = (pi) => {
-      const p = f.posts ? f.posts[pi] : f;
-      const qt = document.getElementById('qtitle');
+    setTimeout(() => {
       const qb = document.getElementById('qbody');
-      const qm = document.getElementById('qmeta');
-      if (qt) qt.textContent = p.title;
-      if (qm) qm.textContent = p.meta;
-      if (qb) typewrite(qb, p.body, 22);
-      stageEl.querySelectorAll('.post-pill').forEach((btn, idx) => {
-        btn.style.background = idx === pi ? f.acc : 'rgba(0,0,0,0.12)';
-        btn.style.color = idx === pi ? '#fff' : f.fg;
-      });
-    };
-    setTimeout(() => showPost(0), 220);
-    if (f.posts && f.posts.length > 1) {
-      let curP = 0;
-      stageEl.querySelectorAll('.post-pill').forEach(btn => {
-        btn.onclick = () => {
-          curP = parseInt(btn.dataset.pi);
-          showPost(curP);
-        };
-      });
-      window._postTimer = setInterval(() => {
-        curP = (curP + 1) % f.posts.length;
-        showPost(curP);
-      }, 4200);
-
-      const recAllBtn = document.getElementById('rec-all-posts');
-      if (recAllBtn) {
-        recAllBtn.onclick = async () => {
-          recAllBtn.textContent = '⏺ Recording...';
-          try {
-            const stream = await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:false});
-            const chunks = [];
-            const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm';
-            const mr = new MediaRecorder(stream,{mimeType:mime});
-            mr.ondataavailable = e=>{ if(e.data.size>0) chunks.push(e.data); };
-            mr.onstop = ()=> downloadWebm(chunks, `reddit-parchment-all-${f.posts.length}-posts.webm`);
-            mr.start(200);
-            clearInterval(window._postTimer);
-            let idx = 0;
-            showPost(0);
-            window._postTimer = setInterval(() => {
-              idx++;
-              if (idx >= f.posts.length) {
-                clearInterval(window._postTimer);
-                if (mr.state !== 'inactive') mr.stop();
-                stream.getTracks().forEach(t=>t.stop());
-                recAllBtn.textContent = `⏺ Record All ${f.posts.length} Posts`;
-                return;
-              }
-              showPost(idx);
-            }, 4200);
-          } catch(e) {
-            // Fallback: render all posts directly to an offscreen canvas & export .webm
-            await recordPostsToCanvas(f, recAllBtn);
-          }
-        };
-      }
-    }
+      if (qb) typewrite(qb, f.body, 22);
+    }, 220);
   }
 }
 
