@@ -62,7 +62,17 @@
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
     .bar-row { margin-bottom: 12px; }
     .bar-track { height: 14px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; margin-top: 4px; }
-    .bar-fill { height: 100%; border-radius: 999px; }
+    .bar-fill { height: 100%; border-radius: 999px; width: 0%; transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(22px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes itemPop {
+      from { opacity: 0; transform: translateY(18px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .card-box { animation: cardIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .anim-item { opacity: 0; animation: itemPop 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
   </style>
 </head>
 <body>
@@ -162,40 +172,43 @@
     function renderFormat(f) {
       let inner = `<div style="font-size:12px;font-weight:800;letter-spacing:0.1em;color:${f.accent};margin-bottom:14px;">FORMAT #${f.id} // ${f.name.toUpperCase()}</div>`;
       if (f.type === 'split') {
-        inner += `<div class="grid-2">` + f.items.map(it => `
-          <div style="border:2px solid ${f.accent};border-radius:12px;padding:20px;text-align:center;background:rgba(255,255,255,0.06);">
+        inner += `<div class="grid-2">` + f.items.map((it, i) => `
+          <div class="anim-item" style="animation-delay:${i*0.12}s;border:2px solid ${f.accent};border-radius:12px;padding:20px;text-align:center;background:rgba(255,255,255,0.06);">
             <div style="font-size:28px;">${it[0]} ${it[1]}</div>
             <div style="font-size:12px;opacity:0.75;margin:6px 0;">${it[2]}</div>
             <div style="font-size:22px;font-weight:800;">${it[3]}</div>
             <div style="font-size:30px;font-weight:900;color:${f.accent};margin-top:8px;">${it[4]}</div>
           </div>`).join('') + `</div>`;
       } else if (f.type === 'quote') {
-        inner += `<div style="font-size:14px;opacity:0.8;margin-bottom:10px;">${f.title}</div>
-          <div style="font-size:28px;font-weight:800;line-height:1.3;margin-bottom:18px;">${f.body}</div>
-          <div style="font-size:13px;font-weight:700;color:${f.accent};">${f.meta}</div>`;
+        inner += `<div class="anim-item" style="animation-delay:0.05s;font-size:14px;opacity:0.8;margin-bottom:10px;">${f.title}</div>
+          <div class="anim-item" style="animation-delay:0.15s;font-size:28px;font-weight:800;line-height:1.3;margin-bottom:18px;">${f.body}</div>
+          <div class="anim-item" style="animation-delay:0.25s;font-size:13px;font-weight:700;color:${f.accent};">${f.meta}</div>`;
       } else if (f.type === 'cols') {
-        inner += `<div class="grid-3">` + f.items.map(it => `
-          <div style="border:2px solid ${f.accent};border-radius:12px;padding:18px;text-align:center;">
+        inner += `<div class="grid-3">` + f.items.map((it, i) => `
+          <div class="anim-item" style="animation-delay:${i*0.12}s;border:2px solid ${f.accent};border-radius:12px;padding:18px;text-align:center;">
             <div style="font-weight:800;color:${f.accent};margin-bottom:8px;">${it[0]}</div>
             <div style="font-size:42px;margin:8px 0;">${it[1]}</div>
             <div style="font-size:22px;font-weight:900;">${it[2]}</div>
           </div>`).join('') + `</div>`;
       } else if (f.type === 'pillars') {
         inner += `<div class="grid-3" style="align-items:end;">` + f.items.map((it, i) => `
-          <div style="border:2px solid ${f.accent};border-radius:12px;padding:20px;text-align:center;height:${200 + i*35}px;display:flex;flex-direction:column;justify-content:center;background:rgba(0,0,0,0.35);">
+          <div class="anim-item" style="animation-delay:${i*0.15}s;border:2px solid ${f.accent};border-radius:12px;padding:20px;text-align:center;height:${200 + i*35}px;display:flex;flex-direction:column;justify-content:center;background:rgba(0,0,0,0.35);">
             <div style="font-size:40px;">${it[0]}</div>
             <div style="font-weight:800;font-size:18px;margin-top:6px;">${it[1]}</div>
             <div style="font-size:12px;opacity:0.75;">${it[2]}</div>
             <div style="font-size:24px;font-weight:900;color:${f.accent};margin-top:8px;">${it[3]}</div>
           </div>`).join('') + `</div>`;
       } else {
-        inner += f.items.map(it => `
-          <div class="bar-row">
+        inner += f.items.map((it, i) => `
+          <div class="bar-row anim-item" style="animation-delay:${i*0.1}s;">
             <div style="display:flex;justify-content:space-between;font-weight:700;"><span>${it[0]}</span><span style="color:${f.accent}">${it[2]}</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width:${it[1]}%;background:${f.accent};"></div></div>
+            <div class="bar-track"><div class="bar-fill" data-pct="${it[1]}" style="background:${f.accent};"></div></div>
           </div>`).join('');
       }
       stageEl.innerHTML = `<div class="card-box" style="background:${f.bg};color:${f.fg};border:2px solid ${f.accent}44;">${inner}</div>`;
+      requestAnimationFrame(() => {
+        stageEl.querySelectorAll('.bar-fill').forEach(el => { el.style.width = el.dataset.pct + '%'; });
+      });
     }
 
     let currentIdx = 0;
