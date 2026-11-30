@@ -863,13 +863,18 @@ async function recordFormatToCanvas(f, btn, origLabel) {
 
 /* ── Canvas fallback recorder for Reddit Parchment posts ── */
 async function recordPostsToCanvas(f, btn) {
+  if (typeof MediaRecorder === 'undefined') {
+    alert('MediaRecorder is not supported in this browser.');
+    if (btn) btn.textContent = `⏺ Record All ${f.posts.length} Posts`;
+    return;
+  }
   const c = document.createElement('canvas');
   c.width = 1280; c.height = 720;
   const ctx = c.getContext('2d');
   const stream = c.captureStream(30);
   const chunks = [];
-  const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
-  const mr = new MediaRecorder(stream, {mimeType: mime});
+  const mime = getBestMime();
+  const mr = mime ? new MediaRecorder(stream, {mimeType: mime}) : new MediaRecorder(stream);
   mr.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
   mr.onstop = () => {
     downloadWebm(chunks, `reddit-parchment-all-${f.posts.length}-posts.webm`);
