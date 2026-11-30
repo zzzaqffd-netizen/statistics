@@ -139,6 +139,67 @@
     .quote-title { font-size: 13px; font-weight: 700; opacity: 0.75; margin-bottom: 12px; }
     .quote-body  { font-size: 26px; font-weight: 800; line-height: 1.35; margin-bottom: 16px; }
     .quote-meta  { font-size: 13px; font-weight: 700; }
+
+    /* ── Video player bar ── */
+    #video-bar {
+      background: rgba(10,12,20,0.97);
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding: 10px 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      backdrop-filter: blur(12px);
+    }
+    #progress-wrap {
+      position: relative;
+      height: 6px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 999px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    #progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg,#2563eb,#7c3aed);
+      width: 0%;
+      transition: width 0.1s linear;
+    }
+    #slide-progress {
+      position: absolute;
+      top: 0; left: 0;
+      height: 100%;
+      background: rgba(255,255,255,0.3);
+      border-radius: 999px;
+      width: 0%;
+      transition: width linear;
+    }
+    .vbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .vbtn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.07);
+      color: #e5e7eb;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .vbtn:hover { background: rgba(255,255,255,0.15); }
+    .vbtn.active { background: #dc2626; border-color: #f87171; color:#fff; }
+    .vbtn.play-active { background: #2563eb; border-color: #60a5fa; color:#fff; }
+    #speed-label { font-size: 11px; font-weight: 700; opacity: 0.55; min-width: 36px; text-align:center; }
+    #time-label  { font-size: 11px; font-weight: 700; opacity: 0.55; min-width: 60px; text-align:right; }
+    #rec-dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#dc2626; margin-right:5px; animation: recPulse 1s infinite; }
+    @keyframes recPulse { 0%,100%{opacity:1} 50%{opacity:0.2} }
+    #rec-status { font-size:11px; font-weight:800; color:#f87171; display:none; align-items:center; }
   </style>
 </head>
 <body>
@@ -158,6 +219,30 @@
   </header>
 
   <main class="stage" id="stage"></main>
+
+  <!-- ── Video Player Bar ── -->
+  <div id="video-bar">
+    <div id="progress-wrap" title="Click to seek">
+      <div id="progress-fill"></div>
+      <div id="slide-progress"></div>
+    </div>
+    <div class="vbar-row">
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="vbtn" id="v-prev">⏮</button>
+        <button class="vbtn" id="v-play">▶ Play</button>
+        <button class="vbtn" id="v-next">⏭</button>
+        <button class="vbtn" id="v-speed">1×</button>
+        <span id="speed-label">3s / slide</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span id="rec-status"><span id="rec-dot"></span>REC</span>
+        <button class="vbtn" id="v-record">⏺ Record</button>
+        <button class="vbtn" id="v-stop-rec" style="display:none;">⏹ Stop & Save</button>
+        <button class="vbtn" id="v-fs">⛶</button>
+        <span id="time-label">1 / 70</span>
+      </div>
+    </div>
+  </div>
 
   <script>
     /* ───────────────────────────────────────────────
@@ -444,6 +529,180 @@
     });
 
     selectFormat(0);
+
+    /* ════════════════════════════════════════
+       VIDEO PLAYER  — auto-play + recording
+    ════════════════════════════════════════ */
+    const SPEEDS = [1, 2, 3, 0.5];        // multiplier options
+    const BASE_MS = 3000;                  // base duration per slide (ms)
+    let speedIdx  = 0;
+    let playing   = false;
+    let playTimer = null;
+    let slideStartTs = null;
+    let slideMs   = BASE_MS;
+
+    const btnPlay    = document.getElementById('v-play');
+    const btnPrev    = document.getElementById('v-prev');
+    const btnNext    = document.getElementById('v-next');
+    const btnSpeed   = document.getElementById('v-speed');
+    const speedLbl   = document.getElementById('speed-label');
+    const timeLbl    = document.getElementById('time-label');
+    const progFill   = document.getElementById('progress-fill');
+    const slideProg  = document.getElementById('slide-progress');
+    const progWrap   = document.getElementById('progress-wrap');
+    const btnRecord  = document.getElementById('v-record');
+    const btnStopRec = document.getElementById('v-stop-rec');
+    const recStatus  = document.getElementById('rec-status');
+    const btnFs      = document.getElementById('v-fs');
+
+    // Header prev/next sync
+    document.getElementById('prev-fmt').onclick = () => { stopPlay(); selectFormat(currentIdx - 1); };
+    document.getElementById('next-fmt').onclick = () => { stopPlay(); selectFormat(currentIdx + 1); };
+    document.getElementById('fs-fmt').style.display = 'none'; // hide old FS btn
+
+    function updateTimeLabel() {
+      timeLbl.textContent = `${currentIdx + 1} / 70`;
+    }
+
+    // Wrap selectFormat to also update player UI
+    const _origSelect = selectFormat;
+    function playerSelect(idx) {
+      _origSelect(idx);
+      progFill.style.width = ((currentIdx) / 69 * 100).toFixed(1) + '%';
+      updateTimeLabel();
+    }
+
+    /* ── Slide countdown progress bar ── */
+    let rafId = null;
+    function startSlideProgress() {
+      cancelAnimationFrame(rafId);
+      slideProg.style.transition = 'none';
+      slideProg.style.width = '0%';
+      requestAnimationFrame(() => {
+        slideProg.style.transition = `width ${slideMs}ms linear`;
+        slideProg.style.width = '100%';
+      });
+    }
+    function stopSlideProgress() {
+      cancelAnimationFrame(rafId);
+      slideProg.style.transition = 'none';
+      slideProg.style.width = '0%';
+    }
+
+    /* ── Play / Stop ── */
+    function startPlay() {
+      playing = true;
+      btnPlay.textContent = '⏸ Pause';
+      btnPlay.classList.add('play-active');
+      scheduleNext();
+    }
+    function stopPlay() {
+      playing = false;
+      clearTimeout(playTimer);
+      stopSlideProgress();
+      btnPlay.textContent = '▶ Play';
+      btnPlay.classList.remove('play-active');
+    }
+    function scheduleNext() {
+      if (!playing) return;
+      slideMs = BASE_MS / SPEEDS[speedIdx];
+      startSlideProgress();
+      playTimer = setTimeout(() => {
+        playerSelect(currentIdx + 1);
+        if (currentIdx === 0) { stopPlay(); return; } // wrapped around = done
+        scheduleNext();
+      }, slideMs);
+    }
+
+    btnPlay.onclick = () => { playing ? stopPlay() : startPlay(); };
+    btnPrev.onclick  = () => { stopPlay(); playerSelect(currentIdx - 1); };
+    btnNext.onclick  = () => { stopPlay(); playerSelect(currentIdx + 1); };
+
+    btnSpeed.onclick = () => {
+      speedIdx = (speedIdx + 1) % SPEEDS.length;
+      const s = SPEEDS[speedIdx];
+      btnSpeed.textContent = s + '×';
+      slideMs = BASE_MS / s;
+      speedLbl.textContent = (slideMs / 1000).toFixed(1) + 's / slide';
+      if (playing) { clearTimeout(playTimer); stopSlideProgress(); scheduleNext(); }
+    };
+
+    /* ── Seek by clicking progress bar ── */
+    progWrap.onclick = (e) => {
+      const pct = e.offsetX / progWrap.clientWidth;
+      const idx = Math.round(pct * 69);
+      stopPlay();
+      playerSelect(idx);
+    };
+
+    /* ── Keyboard additions ── */
+    window.addEventListener('keydown', e => {
+      if (e.key === ' ') { e.preventDefault(); playing ? stopPlay() : startPlay(); }
+    });
+
+    /* ── Fullscreen ── */
+    btnFs.onclick = () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    };
+
+    /* ════════════════════════════════════════
+       SCREEN RECORDING via getDisplayMedia
+    ════════════════════════════════════════ */
+    let mediaRec = null;
+    let recChunks = [];
+
+    btnRecord.onclick = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getDisplayMedia({
+          video: { frameRate: 30, width: 1920, height: 1080 },
+          audio: false,
+        });
+        recChunks = [];
+        const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+          ? 'video/webm;codecs=vp9' : 'video/webm';
+        mediaRec = new MediaRecorder(stream, { mimeType });
+        mediaRec.ondataavailable = e => { if (e.data.size > 0) recChunks.push(e.data); };
+        mediaRec.onstop = saveVideo;
+        stream.getVideoTracks()[0].addEventListener('ended', () => stopRecording());
+        mediaRec.start(200);
+
+        // Show stop button
+        btnRecord.style.display = 'none';
+        btnStopRec.style.display = '';
+        recStatus.style.display = 'flex';
+
+        // Auto-start play
+        if (!playing) startPlay();
+      } catch (err) {
+        if (err.name !== 'NotAllowedError') alert('Recording error: ' + err.message);
+      }
+    };
+
+    btnStopRec.onclick = () => stopRecording();
+
+    function stopRecording() {
+      if (mediaRec && mediaRec.state !== 'inactive') mediaRec.stop();
+      mediaRec?.stream?.getTracks().forEach(t => t.stop());
+      btnRecord.style.display = '';
+      btnStopRec.style.display = 'none';
+      recStatus.style.display = 'none';
+      stopPlay();
+    }
+
+    function saveVideo() {
+      if (!recChunks.length) return;
+      const blob = new Blob(recChunks, { type: 'video/webm' });
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement('a');
+      a.href     = url;
+      a.download = `video-formats-${Date.now()}.webm`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+
+    // Init time label
+    updateTimeLabel();
   </script>
 </body>
 </html>
