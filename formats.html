@@ -319,7 +319,12 @@ const FMT = [
      {title:'r/Showerthoughts • u/DeepThinker • 7h',body:'Your stomach thinks all potatoes are mashed.',meta:'⬆ 48.5K  •  💬 3.1K  •  ↗ Share'},
      {title:'r/todayilearned • u/HistoryBuff • 2h',body:'TIL Oxford University is older than the Aztec Empire by over 300 years.',meta:'⬆ 31.4K  •  💬 1.9K  •  ↗ Share'},
      {title:'r/AskReddit • u/NightOwl99 • 6h',body:'What is a "quiet luxury" habit that instantly screams someone has their life together?',meta:'⬆ 19.8K  •  💬 4.7K  •  ↗ Share'},
-     {title:'r/explainlikeimfive • u/CuriousCat • 9h',body:'ELI5: Why does time seem to go faster as we get older?',meta:'⬆ 14.2K  •  💬 890  •  ↗ Share'}
+     {title:'r/explainlikeimfive • u/CuriousCat • 9h',body:'ELI5: Why does time seem to go faster as we get older?',meta:'⬆ 14.2K  •  💬 890  •  ↗ Share'},
+     {title:'r/AskReddit • u/MidnightChef • 11h',body:'What is one food combination that sounds illegal but tastes incredible?',meta:'⬆ 27.6K  •  💬 6.4K  •  ↗ Share'},
+     {title:'r/Showerthoughts • u/PixelWizard • 5h',body:'Nothing is ever really on fire — fire is on things.',meta:'⬆ 39.1K  •  💬 1.5K  •  ↗ Share'},
+     {title:'r/todayilearned • u/SpaceNerd • 3h',body:'TIL a day on Venus is longer than a year on Venus.',meta:'⬆ 22.9K  •  💬 940  •  ↗ Share'},
+     {title:'r/AskReddit • u/TravelBug • 8h',body:'What tourist destination actually lived up to 100% of the hype?',meta:'⬆ 16.3K  •  💬 5.2K  •  ↗ Share'},
+     {title:'r/LifeProTips • u/ZenMaster • 12h',body:'LPT: Never take criticism from someone you would not go to for advice.',meta:'⬆ 54.0K  •  💬 2.8K  •  ↗ Share'}
    ]},
   {id:3, name:'3-Col Yellow Facts', bg:'#ffffff',fg:'#111',acc:'#d97706',type:'cols',
    items:[['Blood','🩸','4–6 L'],['Water','💧','40 L'],['Bones','💀','206']]},
@@ -563,8 +568,10 @@ function renderFormat(f) {
   /* ── QUOTE ── */
   } else if (f.type === 'quote') {
     const p = f.posts ? f.posts[0] : f;
-    const pills = f.posts ? `<div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap">` +
-      f.posts.map((_, pi) => `<button class="ctrl-btn post-pill" data-pi="${pi}" style="padding:3px 10px;font-size:10px;background:${pi===0?f.acc:'rgba(0,0,0,0.12)'};color:${pi===0?'#fff':f.fg};border-color:${f.acc}44">Post ${pi+1}</button>`).join('') + `</div>` : '';
+    const pills = f.posts ? `<div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;align-items:center">` +
+      f.posts.map((_, pi) => `<button class="ctrl-btn post-pill" data-pi="${pi}" style="padding:3px 10px;font-size:10px;background:${pi===0?f.acc:'rgba(0,0,0,0.12)'};color:${pi===0?'#fff':f.fg};border-color:${f.acc}44">Post ${pi+1}</button>`).join('') +
+      `<button class="ctrl-btn" id="rec-all-posts" style="margin-left:auto;padding:4px 12px;font-size:10px;background:#dc2626;color:#fff;border-color:#f87171">⏺ Record All ${f.posts.length} Posts</button>` +
+      `</div>` : '';
     inner += pills + `
       <div class="anim-quote quote-title" id="qtitle" style="animation-delay:0.08s;color:${f.fg}">${p.title}</div>
       <div class="quote-body" id="qbody" style="color:${f.fg}"></div>
@@ -617,6 +624,42 @@ function renderFormat(f) {
         curP = (curP + 1) % f.posts.length;
         showPost(curP);
       }, 4200);
+
+      const recAllBtn = document.getElementById('rec-all-posts');
+      if (recAllBtn) {
+        recAllBtn.onclick = async () => {
+          try {
+            const stream = await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:false});
+            const chunks = [];
+            const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm';
+            const mr = new MediaRecorder(stream,{mimeType:mime});
+            mr.ondataavailable = e=>{ if(e.data.size>0) chunks.push(e.data); };
+            mr.onstop = ()=>{
+              const blob = new Blob(chunks,{type:'video/webm'});
+              const a = document.createElement('a');
+              a.href = URL.createObjectURL(blob);
+              a.download = `reddit-parchment-all-${f.posts.length}-posts.webm`;
+              a.click();
+            };
+            mr.start(200);
+            clearInterval(window._postTimer);
+            recAllBtn.textContent = '⏺ Recording...';
+            let idx = 0;
+            showPost(0);
+            window._postTimer = setInterval(() => {
+              idx++;
+              if (idx >= f.posts.length) {
+                clearInterval(window._postTimer);
+                if (mr.state !== 'inactive') mr.stop();
+                stream.getTracks().forEach(t=>t.stop());
+                recAllBtn.textContent = `⏺ Record All ${f.posts.length} Posts`;
+                return;
+              }
+              showPost(idx);
+            }, 4200);
+          } catch(e) { if (e.name !== 'NotAllowedError') alert(e.message); }
+        };
+      }
     }
   }
 }
