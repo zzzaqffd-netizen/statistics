@@ -765,16 +765,100 @@ progWrap.onclick = e=>{
 };
 btnFs.onclick=()=>{ if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); };
 
-/* ── Download helper ── */
+/* ── Mime & Download helpers ── */
+function getBestMime() {
+  const types = ['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'];
+  for (const t of types) {
+    if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(t)) return t;
+  }
+  return '';
+}
+
 function downloadWebm(chunks, filename) {
   if (!chunks || !chunks.length) return;
-  const blob = new Blob(chunks, {type:'video/webm'});
+  const mime = getBestMime() || 'video/webm';
+  const ext = mime.includes('mp4') ? 'mp4' : 'webm';
+  const blob = new Blob(chunks, {type: mime});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url; a.download = filename;
+  a.href = url; a.download = filename.replace(/\.(webm|mp4)$/, '.' + ext);
   document.body.appendChild(a);
   a.click();
   setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+}
+
+/* ── Universal Canvas Recorder (works without getDisplayMedia) ── */
+async function recordFormatToCanvas(f, btn, origLabel) {
+  if (typeof MediaRecorder === 'undefined') {
+    alert('MediaRecorder is not supported in this browser.');
+    if (btn) btn.textContent = origLabel;
+    return;
+  }
+  const c = document.createElement('canvas');
+  c.width = 1280; c.height = 720;
+  const ctx = c.getContext('2d');
+  const stream = c.captureStream(30);
+  const chunks = [];
+  const mime = getBestMime();
+  const mr = mime ? new MediaRecorder(stream, {mimeType: mime}) : new MediaRecorder(stream);
+  mr.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+  mr.onstop = () => {
+    downloadWebm(chunks, `format-${f.id}-${f.name.toLowerCase().replace(/\s+/g,'-')}.webm`);
+    if (btn) btn.textContent = origLabel;
+  };
+  mr.start(100);
+
+  const bgSolid = f.bg.startsWith('linear-gradient') ? '#0f172a' : f.bg;
+  for (let frame = 0; frame < 90; frame++) {
+    const t = Math.min(1, frame / 45);
+    const ease = 1 - Math.pow(1 - t, 3);
+    ctx.fillStyle = bgSolid; ctx.fillRect(0, 0, 1280, 720);
+    ctx.strokeStyle = f.acc; ctx.lineWidth = 6; ctx.strokeRect(36, 36, 1208, 648);
+    ctx.fillStyle = f.acc; ctx.font = 'bold 20px sans-serif';
+    ctx.fillText(`FORMAT #${f.id} // ${f.name.toUpperCase()}`, 80, 96);
+
+    if (f.type === 'bars') {
+      f.items.forEach((it, i) => {
+        const y = 180 + i * 140;
+        ctx.fillStyle = f.fg; ctx.font = 'bold 28px sans-serif';
+        ctx.fillText(it[0], 80, y);
+        ctx.fillStyle = f.acc; ctx.fillText(it[2], 1060, y);
+        ctx.fillStyle = 'rgba(128,128,128,0.25)'; ctx.fillRect(80, y + 20, 1120, 32);
+        ctx.fillStyle = f.acc; ctx.fillRect(80, y + 20, 1120 * (it[1] / 100) * ease, 32);
+      });
+    } else if (f.type === 'cols' || f.type === 'pillars') {
+      f.items.forEach((it, i) => {
+        const x = 80 + i * 380;
+        ctx.strokeStyle = f.acc; ctx.lineWidth = 3; ctx.strokeRect(x, 160, 340, 440);
+        ctx.fillStyle = f.acc; ctx.font = 'bold 26px sans-serif';
+        ctx.fillText(String(it[0]), x + 30, 230);
+        ctx.fillStyle = f.fg; ctx.font = 'bold 48px sans-serif';
+        ctx.fillText(String(it[1]), x + 30, 350);
+        ctx.font = 'bold 34px sans-serif';
+        ctx.fillText(String(it[2]), x + 30, 460);
+      });
+    } else if (f.type === 'split') {
+      f.items.forEach((it, i) => {
+        const x = 80 + i * 580;
+        ctx.strokeStyle = f.acc; ctx.lineWidth = 4; ctx.strokeRect(x, 160, 540, 440);
+        ctx.fillStyle = f.fg; ctx.font = 'bold 36px sans-serif';
+        ctx.fillText(`${it[0]} ${it[1]}  ${it[3]}`, x + 30, 280);
+        ctx.fillStyle = f.acc; ctx.font = 'bold 52px sans-serif';
+        ctx.fillText(String(it[4]), x + 30, 400);
+      });
+    } else if (f.type === 'quote') {
+      const p = f.posts ? f.posts[0] : f;
+      ctx.fillStyle = f.fg; ctx.font = 'bold 24px sans-serif';
+      ctx.fillText(p.title || '', 80, 170);
+      const chars = Math.min((p.body||'').length, Math.floor(ease * (p.body||'').length));
+      ctx.font = 'bold 40px sans-serif';
+      ctx.fillText((p.body||'').slice(0, chars), 80, 270, 1120);
+      ctx.fillStyle = f.acc; ctx.font = 'bold 24px sans-serif';
+      ctx.fillText(p.meta || '', 80, 600);
+    }
+    await new Promise(r => setTimeout(r, 33));
+  }
+  mr.stop();
 }
 
 /* ── Canvas fallback recorder for Reddit Parchment posts ── */
@@ -839,10 +923,12 @@ btnRec.onclick = async ()=>{
     if(!playing) startPlay();
   } catch(e){
     const f = FMT[currentIdx];
+    btnRec.textContent = '⏺ Recording...';
     if (f && f.posts) {
       await recordPostsToCanvas(f, btnRec);
-    } else {
-      alert('Screen capture was blocked or cancelled. Tip: On Format #2 (Reddit Parchment), click "Record All 10 Posts" for direct video export without screen-share!');
+      btnRec.textContent = '⏺ Record';
+    } else if (f) {
+      await recordFormatToCanvas(f, btnRec, '⏺ Record');
     }
   }
 };
